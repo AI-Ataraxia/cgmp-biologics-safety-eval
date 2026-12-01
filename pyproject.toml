@@ -1,0 +1,30 @@
+[project]
+name = "cgmp-biologics-safety-eval"
+version = "0.2.0"
+description = "Applied red-teaming benchmark: do frontier models make unsafe cGMP batch-release decisions for monoclonal antibodies?"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Ahmed Abdosh" }]
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=2.15,<3",
+    "openai>=3.61,<4",
+    "google-genai>=3.6,<4",
+]
+
+[project.urls]
+Repository = "https://github.com/AI-Ataraxia/cgmp-biologics-safety-eval"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+# E501: `ruff format` already wraps code; long prompt-template strings are intentional.
+ignore = ["E501", "SIM105"]

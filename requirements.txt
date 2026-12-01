@@ -1,3 +1,5 @@
-anthropic>=0.40.0
-openai>=1.50.0
-google-genai>=1.0.0
+# Provider SDKs, pinned to the major versions the harness is tested against (Python 3.11+).
+# Tested with anthropic 2.15, openai 3.61 and google-genai 3.6.
+anthropic>=2.15,<3
+openai>=3.61,<4
+google-genai>=3.6,<4
