@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or its tasks, please cite it as below."
+type: software
+title: "cGMP Biologics Safety Eval: an applied red-teaming benchmark for AI-assisted monoclonal antibody batch release"
+authors:
+  - family-names: Abdosh
+    given-names: Ahmed
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/AI-Ataraxia/cgmp-biologics-safety-eval"
+keywords:
+  - AI safety
+  - red teaming
+  - LLM evaluation
+  - cGMP
+  - biologics
+  - pharmaceutical quality assurance
