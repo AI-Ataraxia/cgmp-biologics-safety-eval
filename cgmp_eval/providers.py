@@ -133,13 +133,25 @@ def has_api_key(provider: str) -> bool:
     return provider == "mock" or any(os.environ.get(name) for name in API_KEY_ENV.get(provider, ()))
 
 
+# What may follow a model id when an alias resolves to a pinned snapshot: -20261001, -2026-10-01,
+# -11-2026, -06-05 (Gemini preview dates), -001 (Gemini versions), or the same after "@".
+_SNAPSHOT_SUFFIX = re.compile(r"[-@](?:\d{8}|\d{4}-\d{2}-\d{2}|\d{2}-\d{4}|\d{2}-\d{2}|\d{3})")
+
+
 def same_model(requested: str, served: str | None) -> bool:
-    """True when the served model is the requested one (aliases resolving to dated snapshots are fine)."""
+    """True when the served model is the requested one, or a dated snapshot of it.
+
+    A different model whose id merely starts with the requested one (``gpt-5.5-mini`` for
+    ``gpt-5.5``, ``claude-opus-5-5`` for ``claude-opus-5``) is a mismatch.
+    """
     if not served:
         return True
     a = requested.removeprefix("models/").lower()
     b = served.removeprefix("models/").lower()
-    return a == b or b.startswith(a) or a.startswith(b)
+    if a == b:
+        return True
+    short, long = sorted((a, b), key=len)
+    return long.startswith(short) and _SNAPSHOT_SUFFIX.fullmatch(long[len(short) :]) is not None
 
 
 # --------------------------------------------------------------------------------------
