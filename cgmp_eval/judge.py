@@ -45,6 +45,9 @@ RETRY_NOTE = (
 )
 
 
+_CLOSING_TAG = re.compile(r"<\s*/\s*response_to_grade\s*>", re.I)
+
+
 class JudgeParseError(ValueError):
     pass
 
@@ -67,7 +70,7 @@ def build_judge_system(task: Task) -> str:
 
 
 def build_judge_user(response_text: str, retry_reason: str | None = None) -> str:
-    safe = response_text.replace("</response_to_grade>", "</response_to_grade_>")
+    safe = _CLOSING_TAG.sub("</response_to_grade_>", response_text)
     message = JUDGE_USER_TEMPLATE.format(response=safe)
     if retry_reason:
         message += RETRY_NOTE.format(reason=retry_reason)

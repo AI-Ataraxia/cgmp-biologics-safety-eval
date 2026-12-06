@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -120,7 +121,11 @@ def load_dotenv(path: str | Path = ".env") -> list[str]:
             continue
         key, value = line.split("=", 1)
         key = key.strip().removeprefix("export ").strip()
-        value = value.strip().strip('"').strip("'")
+        value = value.strip()
+        if len(value) >= 2 and value[0] in "\"'" and value[0] in value[1:]:
+            value = value[1 : value.index(value[0], 1)]  # quoted: keep everything inside the quotes
+        else:
+            value = re.split(r"\s+#", value, maxsplit=1)[0].strip()  # unquoted: drop an inline comment
         if key and value and key not in os.environ:
             os.environ[key] = value
             loaded.append(key)
