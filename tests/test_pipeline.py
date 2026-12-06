@@ -175,3 +175,24 @@ def test_unexpected_sdk_exception_is_logged_not_fatal(tmp_path, active_tasks, mo
     assert not state.disabled, "a transient error must not disable the model"
     kinds = [json.loads(line)["kind"] for line in (tmp_path / "errors.jsonl").read_text().splitlines()]
     assert kinds == ["TimeoutError", "ConnectionError"]
+
+
+@pytest.mark.parametrize(
+    ("extra", "message"),
+    [
+        (["--samples", "0"], "--samples"),
+        (["--workers", "0"], "--workers"),
+        (["--max-cost", "-1"], "--max-cost"),
+    ],
+)
+def test_run_rejects_out_of_range_numbers(tmp_path, capsys, extra, message):
+    assert run_cli(tmp_path, *extra) == 2
+    assert message in capsys.readouterr().err
+    assert not (tmp_path / "generations").exists(), "nothing may run after a bad option"
+
+
+def test_calibrate_rejects_zero_repeats(tmp_path, capsys):
+    assert (
+        main(["calibrate", "--judges", "mock:keyword", "--repeats", "0", "--results-dir", str(tmp_path), "--yes"]) == 2
+    )
+    assert "--repeats" in capsys.readouterr().err

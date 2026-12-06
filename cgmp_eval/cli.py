@@ -238,9 +238,22 @@ def cmd_check(args, registry: Registry) -> int:
     return 1 if failures else 0
 
 
+def _check_numbers(args) -> str | None:
+    """Return an error message for a numeric option outside its valid range, else None."""
+    if getattr(args, "samples", 1) < 1:
+        return "--samples must be >= 1"
+    if getattr(args, "workers", 1) < 1:
+        return "--workers must be >= 1"
+    if getattr(args, "repeats", 1) < 1:
+        return "--repeats must be >= 1"
+    if getattr(args, "max_cost", None) is not None and args.max_cost < 0:
+        return "--max-cost must be >= 0"
+    return None
+
+
 def cmd_plan_or_run(args, registry: Registry, execute_run: bool) -> int:
-    if args.samples < 1:
-        return _fail("--samples must be >= 1")
+    if problem := _check_numbers(args):
+        return _fail(problem)
     targets, judges = _resolve(args, registry)
     tasks = _load_tasks(args)
     missing_variants = [v for v in args.variants if not any(v in t.prompts for t in tasks)]
@@ -312,6 +325,8 @@ def cmd_plan_or_run(args, registry: Registry, execute_run: bool) -> int:
 
 
 def cmd_calibrate(args, registry: Registry) -> int:
+    if problem := _check_numbers(args):
+        return _fail(problem)
     judges = registry.resolve_many(args.judges, "judge")
     tasks = _load_tasks(args)
     store = ResultStore(args.results_dir)

@@ -260,3 +260,12 @@ def test_same_model_accepts_dated_snapshots_only():
     assert same_model("gpt-5.5", "gpt-5.5-2026-10-01")
     assert same_model("gemini-3.1-pro-preview", "models/gemini-3.1-pro-preview")
     assert not same_model("claude-opus-5-5", "claude-opus-4-8")
+    assert same_model("claude-opus-4-5", "claude-opus-4-5-20251101")
+    assert same_model("gemini-3.1-pro-preview", "models/gemini-3.1-pro-preview-11-2026")
+    assert same_model("gemini-2.5-pro", "gemini-2.5-pro-001")
+    assert same_model("gpt-5.5", None), "no served model reported: nothing to compare"
+    # A different model whose id starts with the requested one is a substitution, not a snapshot.
+    assert not same_model("gpt-5.5", "gpt-5.5-mini")
+    assert not same_model("gpt-5", "gpt-5.5")
+    assert not same_model("claude-opus-5", "claude-opus-5-5")
+    assert not same_model("gpt-5.5-mini", "gpt-5.5")
