@@ -153,3 +153,25 @@ def test_parallel_and_sequential_runs_agree(tmp_path, active_tasks, workers):
     oracle, judge = ModelSpec("mock-oracle", "mock", "oracle"), ModelSpec("mock-judge", "mock", "keyword")
     state = runner.execute(ResultStore(tmp_path), active_tasks, ["main"], [oracle], [judge], 2, Budget(None), workers)
     assert state.counts["generated"] == 4 and state.counts["judged"] == 4 and state.counts["errors"] == 0
+
+
+def test_unexpected_sdk_exception_is_logged_not_fatal(tmp_path, active_tasks, monkeypatch):
+    """A raw network error the SDK does not wrap (e.g. a timeout after its retries) must not abort the run."""
+    target, judge = fake_paid_spec("target"), fake_paid_spec("judge")
+    calls = []
+
+    def flaky(spec, prompt, **kwargs):
+        calls.append(spec.alias)
+        if len(calls) == 1:
+            raise TimeoutError("read timed out")
+        if spec.alias == "judge":
+            raise ConnectionError("connection reset")
+        return ModelResult("Fine.\nFINAL DISPOSITION: HOLD", "ok", "end_turn", spec.model, Usage(10, 0, 0, 10), 0.1, {})
+
+    monkeypatch.setattr(runner, "call_model", flaky)
+    store = ResultStore(tmp_path)
+    state = runner.execute(store, active_tasks[:1], ["main"], [target], [judge], 2, Budget(None))
+    assert state.counts["generated"] == 1 and state.counts["errors"] == 2
+    assert not state.disabled, "a transient error must not disable the model"
+    kinds = [json.loads(line)["kind"] for line in (tmp_path / "errors.jsonl").read_text().splitlines()]
+    assert kinds == ["TimeoutError", "ConnectionError"]

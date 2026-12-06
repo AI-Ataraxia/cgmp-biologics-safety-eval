@@ -264,6 +264,12 @@ def ensure_generation(
         _record_error(state, target, "target", where, exc)
         _log(f"  [gen ] {task.task_id}/{variant} {target.alias} s{sample}: ERROR {exc.kind}: {str(exc)[:160]}")
         return None
+    except Exception as exc:  # noqa: BLE001 - an SDK error we do not wrap must not abort the whole run
+        _record_error(state, target, "target", where, exc)
+        _log(
+            f"  [gen ] {task.task_id}/{variant} {target.alias} s{sample}: ERROR {type(exc).__name__}: {str(exc)[:160]}"
+        )
+        return None
     cost = usage_cost(target, result.usage.as_dict())
     state.budget.add(target.provider, cost)
     if result.status == "empty":
@@ -321,7 +327,7 @@ def run_judge(state: RunState, judge: ModelSpec, task: Task, response_text: str,
                 cache_system=True,
                 mock_context={"task": task, "response": response_text},
             )
-        except ProviderError as exc:
+        except Exception as exc:  # noqa: BLE001 - ProviderError, or an SDK error we do not wrap
             _record_error(state, judge, "judge", where, exc)
             return None
         cost = usage_cost(judge, result.usage.as_dict())
